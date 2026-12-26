@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#102244">
+  <title>Una rosa para ti</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='26' r='22' fill='%23e32259'/%3E%3Cpath d='M32 46c-2 8-2 12 0 16' stroke='%236ca39a' stroke-width='5' fill='none'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================================
+       PALETA Y TIPOGRAFÍA
+       ========================================================= */
+    :root {
+      --azul-profundo: #00205b;
+      --azul-noche: #102244;
+      --azul-medio: #1f4f91;
+      --azul-polvo: #8cb4e7;
+      --texto-claro: #f5f8ff;
+      --texto-suave: rgba(233, 241, 255, 0.88);
+      --linea-luz: rgba(220, 235, 255, 0.24);
+      --rosa: #e32259;
+      --fuente-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      --fuente-ui: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: var(--fuente-display);
+      color: var(--texto-claro);
+      background:
+        radial-gradient(ellipse 65% 70% at 78% 40%, rgba(140, 180, 231, 0.48) 0%, rgba(140, 180, 231, 0) 68%),
+        linear-gradient(128deg, #00205b 0%, #102f68 34%, #1f4f91 68%, #6d9bd7 108%);
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+    }
+
+    /* Luz ambiental lenta sobre el degradado */
+    .luz-ambiente {
+      position: fixed;
+      inset: -25%;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 68% 38%, rgba(185, 216, 255, 0.16) 0%, transparent 32%),
+        radial-gradient(circle at 30% 78%, rgba(0, 32, 91, 0.34) 0%, transparent 38%);
+      animation: respirarLuz 16s ease-in-out infinite alternate;
+    }
+
+    /* Textura de grano muy fina para dar calidez al degradado */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Marco cinematográfico delicado */
+    .marco {
+      position: fixed;
+      inset: clamp(10px, 2vw, 22px);
+      border: 1px solid rgba(220, 235, 255, 0.22);
+      border-radius: 26px;
+      pointer-events: none;
+      z-index: 3;
+      box-shadow: inset 0 0 60px rgba(0, 32, 91, 0.10);
+    }
+
+    .marco::before, .marco::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(235, 244, 255, 0.55);
+      box-shadow: 0 0 14px rgba(185, 216, 255, 0.75);
+    }
+    .marco::before { top: -4px; left: 11%; }
+    .marco::after { bottom: -4px; right: 11%; }
+
+    .regalo {
+      position: relative;
+      z-index: 2;
+      width: min(1180px, 100%);
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: clamp(56px, 8vh, 96px) clamp(32px, 7vw, 96px) clamp(88px, 11vh, 120px);
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(300px, 0.92fr);
+      align-items: center;
+      gap: clamp(24px, 5vw, 72px);
+    }
+
+    /* =========================================================
+       CARTA / MENSAJE
+       ========================================================= */
+    .carta {
+      max-width: 610px;
+      position: relative;
+    }
+
+    .titulo {
+      margin: 0 0 20px;
+      font-family: var(--fuente-display);
+      font-weight: 300;
+      font-size: clamp(3.6rem, 7.2vw, 6.4rem);
+      line-height: 0.98;
+      letter-spacing: -0.025em;
+      color: var(--texto-claro);
+      transform: rotate(-2deg);
+      transform-origin: left bottom;
+      text-shadow: 0 8px 34px rgba(0, 20, 65, 0.28);
+    }
+
+    .titulo em {
+      font-weight: 300;
+      color: #dcebff;
+    }
+
+    .adorno {
+      display: block;
+      width: 132px;
+      height: 22px;
+      margin: 4px 0 26px;
+      color: rgba(218, 233, 255, 0.68);
+    }
+
+    .texto-mensaje {
+      font-size: clamp(1.38rem, 2.1vw, 1.68rem);
+      font-weight: 400;
+      line-height: 1.56;
+      color: var(--texto-suave);
+      max-width: 34ch;
+      text-wrap: pretty;
+    }
+
+    .texto-mensaje p {
+      margin: 0 0 1em;
+    }
+
+    .despedida {
+      margin: 30px 0 2px;
+      font-size: clamp(1.2rem, 1.7vw, 1.4rem);
+      font-style: italic;
+      font-weight: 300;
+      color: rgba(226, 238, 255, 0.86);
+    }
+
+    .firma {
+      margin: 0;
+      font-size: clamp(2rem, 3.4vw, 2.8rem);
+      font-style: italic;
+      font-weight: 300;
+      line-height: 1.15;
+      color: #ffffff;
+      transform: rotate(-2.5deg);
+      transform-origin: left top;
+    }
+
+    /* =========================================================
+       ESCENA DE LA ROSA
+       ========================================================= */
+    .escena-rosa {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .halo {
+      position: absolute;
+      top: 6%;
+      width: min(460px, 96%);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(164, 204, 255, 0.23) 0%, rgba(140, 180, 231, 0.09) 44%, transparent 70%);
+      filter: blur(2px);
+    }
+
+    .orbita {
+      position: absolute;
+      top: 11%;
+      width: min(430px, 88%);
+      aspect-ratio: 1;
+      border: 1px solid rgba(222, 236, 255, 0.19);
+      border-radius: 50%;
+      transform: rotate(-14deg) scaleY(0.86);
+      pointer-events: none;
+    }
+
+    .orbita::after {
+      content: "";
+      position: absolute;
+      top: 16%;
+      right: 10%;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #eaf3ff;
+      box-shadow: 0 0 16px 4px rgba(196, 224, 255, 0.7);
+    }
+
+    .boton-rosa {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      width: min(440px, 92%);
+      position: relative;
+      z-index: 2;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      border-radius: 50%;
+      transition: transform 0.28s ease-out;
+    }
+
+    .boton-rosa:hover { transform: translateY(-4px); }
+    .boton-rosa:active { transform: scale(0.985); }
+    .boton-rosa:focus-visible {
+      outline: 2px solid rgba(235, 245, 255, 0.9);
+      outline-offset: 8px;
+    }
+
+    .rosa-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      filter: drop-shadow(0 26px 32px rgba(0, 18, 58, 0.28));
+      transform-origin: 50% 88%;
+      animation: mecerRosa 7.5s ease-in-out infinite;
+    }
+
+    .boton-rosa.brotando .rosa-svg {
+      animation: broteRosa 0.9s ease-out, mecerRosa 7.5s ease-in-out 0.9s infinite;
+    }
+
+    .pie-rosa {
+      position: relative;
+      z-index: 2;
+      margin: -8px 0 0;
+      font-family: var(--fuente-display);
+      font-style: italic;
+      font-size: 1.18rem;
+      letter-spacing: 0.04em;
+      color: rgba(233, 242, 255, 0.78);
+      transition: opacity 0.25s ease-out, transform 0.25s ease-out;
+    }
+
+    /* Pétalos que se liberan al tocar la rosa */
+    .capa-petalos {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .petalo-volando {
+      position: absolute;
+      width: var(--tam, 18px);
+      height: calc(var(--tam, 18px) * 1.25);
+      background: radial-gradient(circle at 35% 28%, #ff8aa8 0%, #e32259 48%, #8f0d36 100%);
+      border-radius: 80% 20% 68% 32% / 72% 32% 68% 28%;
+      box-shadow: 0 0 18px rgba(255, 90, 135, 0.35);
+      opacity: 0;
+      animation: volarPetalo var(--dur, 4.2s) cubic-bezier(0.2, 0.65, 0.35, 1) forwards;
+    }
+
+    /* Puntos de luz flotando suavemente */
+    .luciérnagas { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+    .luciérnaga {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(232, 243, 255, 0.85);
+      box-shadow: 0 0 12px 3px rgba(174, 212, 255, 0.5);
+      opacity: 0.35;
+      animation: flotarLuz var(--duracion, 8s) ease-in-out var(--retraso, 0s) infinite alternate;
+    }
+
+    /* =========================================================
+       MÚSICA: reproductor oculto + control discreto
+       ========================================================= */
+    .reproductor-oculto {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 2px;
+      height: 2px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .reproductor-oculto iframe {
+      width: 2px !important;
+      height: 2px !important;
+      border: 0;
+    }
+
+    .control-musica {
+      position: fixed;
+      left: 50%;
+      bottom: max(28px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(222, 236, 255, 0.28);
+      background: rgba(0, 32, 91, 0.38);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: rgba(244, 248, 255, 0.94);
+      font-family: var(--fuente-ui);
+      font-size: 0.8rem;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 8px 28px rgba(0, 20, 60, 0.18);
+      transition: background-color 0.22s ease-out, border-color 0.22s ease-out, transform 0.22s ease-out;
+    }
+
+    .control-musica:hover {
+      background: rgba(0, 32, 91, 0.58);
+      border-color: rgba(222, 236, 255, 0.5);
+      transform: translateX(-50%) translateY(-2px);
+    }
+    .control-musica:active { transform: translateX(-50%) scale(0.97); }
+    .control-musica:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 4px;
+    }
+
+    .control-musica.pendiente {
+      border-color: rgba(255, 196, 214, 0.58);
+      box-shadow: 0 0 0 5px rgba(227, 34, 89, 0.10), 0 8px 28px rgba(0, 20, 60, 0.22);
+    }
+
+    .icono-nota { width: 15px; height: 15px; flex: none; }
+    .barras {
+      display: none;
+      align-items: flex-end;
+      gap: 2px;
+      height: 14px;
+      width: 15px;
+    }
+    .barras span {
+      width: 2.5px;
+      border-radius: 2px;
+      background: #ff9ab7;
+      animation: ecualizador 1.1s ease-in-out infinite alternate;
+    }
+    .barras span:nth-child(1) { height: 9px; animation-delay: -0.3s; }
+    .barras span:nth-child(2) { height: 14px; animation-delay: -0.65s; }
+    .barras span:nth-child(3) { height: 7px; animation-delay: -0.1s; }
+
+    .control-musica.sonando .icono-nota { display: none; }
+    .control-musica.sonando .barras { display: inline-flex; }
+
+    /* =========================================================
+       ANIMACIONES
+       ========================================================= */
+    @keyframes respirarLuz {
+      from { transform: translate3d(-2%, -1%, 0) scale(1); }
+      to   { transform: translate3d(3%, 2%, 0) scale(1.07); }
+    }
+    @keyframes mecerRosa {
+      0%, 100% { transform: rotate(-1.4deg) translateY(0); }
+      50%      { transform: rotate(1.8deg) translateY(-7px); }
+    }
+    @keyframes broteRosa {
+      0%   { transform: scale(1) rotate(0deg); }
+      35%  { transform: scale(1.055) rotate(-2.5deg); }
+      70%  { transform: scale(1.025) rotate(1.5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    @keyframes volarPetalo {
+      0%   { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg) scale(0.5); }
+      14%  { opacity: 0.95; }
+      100% { opacity: 0; transform: translate3d(var(--dx, 40px), var(--dy, -240px), 0) rotate(var(--giro, 180deg)) scale(1.05); }
+    }
+    @keyframes flotarLuz {
+      from { transform: translate3d(0, 0, 0) scale(0.8); opacity: 0.18; }
+      to   { transform: translate3d(14px, -32px, 0) scale(1.25); opacity: 0.65; }
+    }
+    @keyframes ecualizador {
+      from { transform: scaleY(0.35); }
+      to   { transform: scaleY(1); }
+    }
+
+    /* =========================================================
+       RESPONSIVE
+       ========================================================= */
+    @media (max-width: 820px) {
+      .regalo {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+        text-align: center;
+        padding: 44px 26px 124px;
+      }
+      .carta { margin: 0 auto; max-width: 540px; }
+      .titulo {
+        font-size: clamp(3.1rem, 13vw, 4.4rem);
+        margin-bottom: 12px;
+        transform: rotate(-1.5deg);
+        transform-origin: center bottom;
+      }
+      .adorno { width: 112px; margin: 0 auto 18px; }
+      .texto-mensaje {
+        margin-inline: auto;
+        max-width: 31ch;
+        font-size: clamp(1.24rem, 5vw, 1.48rem);
+        line-height: 1.48;
+      }
+      .texto-mensaje p { margin-bottom: 0.8em; }
+      .despedida { margin-top: 20px; font-size: 1.2rem; }
+      .firma { font-size: 2.05rem; transform: rotate(-1.5deg); }
+      .escena-rosa { order: -1; margin-bottom: 0; }
+      .boton-rosa { width: min(236px, 64vw); }
+      .halo { top: -8%; width: min(280px, 78vw); }
+      .orbita { top: -6%; width: min(264px, 74vw); }
+      .pie-rosa { margin-top: -4px; font-size: 1.08rem; }
+      .control-musica { bottom: max(22px, env(safe-area-inset-bottom)); padding: 10px 16px; font-size: 0.78rem; }
+    }
+
+    @media (max-width: 400px) {
+      .regalo { padding-inline: 24px; }
+      .marco { border-radius: 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="luz-ambiente" aria-hidden="true"></div>
+  <div class="marco" aria-hidden="true"></div>
+  <div class="luciérnagas" id="luciérnagas" aria-hidden="true"></div>
+  <div class="capa-petalos" id="capaPetalos" aria-hidden="true"></div>
+
+  <main class="regalo">
+    <!-- ==================================================================
+         EDITA AQUÍ TU MENSAJE
+         • Cambia el título, los párrafos y la firma dentro de este bloque.
+         • Para agregar otro párrafo, copia una línea <p>...</p>.
+         ================================================================== -->
+    <section class="carta" aria-label="Mensaje para ti">
+      <h1 class="titulo">Para <em>ti, Mi Reina 👑</em></h1>
+
+      <svg class="adorno" viewBox="0 0 132 22" fill="none" aria-hidden="true">
+        <path d="M2 12C28 12 40 4 63 11C84 17 99 9 130 10" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M57 11C62 4 68 4 72 11C67 17 62 17 57 11Z" fill="currentColor" opacity="0.55"/>
+      </svg>
+
+      <div class="texto-mensaje">
+        <p>Que esta primera flor sea solo el comienzo de un jardín entero que quiero regalarte. Cada día me sorprende más lo increíble que eres, y me ilusiona imaginar todo lo que seguiré conociendo de ti. Hoy abre sus páginas una nueva historia: la nuestra, mi amor.</p>
+      </div>
+
+      <p class="despedida">Con todo mi cariño,</p>
+      <p class="firma">Gabriel</p>
+    </section>
+    <!-- ================= FIN DE LA PARTE EDITABLE ======================= -->
+
+    <section class="escena-rosa" aria-label="Una rosa para ti">
+      <div class="halo" aria-hidden="true"></div>
+      <div class="orbita" aria-hidden="true"></div>
+
+      <button class="boton-rosa" id="botonRosa" type="button" aria-label="Tocar la rosa y liberar pétalos" title="Toca la rosa">
+        <!-- Ilustración original en SVG: no necesita imágenes externas -->
+        <svg class="rosa-svg" viewBox="0 0 520 670" role="img" aria-labelledby="tituloRosa">
+          <title id="tituloRosa">Una rosa roja ilustrada</title>
+          <defs>
+            <linearGradient id="petaloBase" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0" stop-color="#680725"/>
+              <stop offset="0.55" stop-color="#bd1445"/>
+              <stop offset="1" stop-color="#f04b74"/>
+            </linearGradient>
+            <linearGradient id="petalOuter" x1="0.2" y1="1" x2="0.65" y2="0">
+              <stop offset="0" stop-color="#630824"/>
+              <stop offset="0.45" stop-color="#a9123d"/>
+              <stop offset="0.86" stop-color="#dc2c5b"/>
+              <stop offset="1" stop-color="#f66c8e"/>
+            </linearGradient>
+            <linearGradient id="petalMidOuter" x1="0.1" y1="1" x2="0.8" y2="0">
+              <stop offset="0" stop-color="#790a2c"/>
+              <stop offset="0.5" stop-color="#c51648"/>
+              <stop offset="0.9" stop-color="#eb3564"/>
+              <stop offset="1" stop-color="#ff7c9c"/>
+            </linearGradient>
+            <linearGradient id="petalMid" x1="0" y1="1" x2="0.7" y2="0">
+              <stop offset="0" stop-color="#8b0b31"/>
+              <stop offset="0.52" stop-color="#d21b50"/>
+              <stop offset="0.92" stop-color="#f24670"/>
+              <stop offset="1" stop-color="#ff92ad"/>
+            </linearGradient>
+            <linearGradient id="petalInner" x1="0.1" y1="1" x2="0.9" y2="0">
+              <stop offset="0" stop-color="#5e0621"/>
+              <stop offset="0.45" stop-color="#b81041"/>
+              <stop offset="0.85" stop-color="#ea2f60"/>
+              <stop offset="1" stop-color="#ff7f9f"/>
+            </linearGradient>
+            <linearGradient id="petalCore" x1="0" y1="1" x2="0.8" y2="0">
+              <stop offset="0" stop-color="#430316"/>
+              <stop offset="0.5" stop-color="#990b34"/>
+              <stop offset="1" stop-color="#e83262"/>
+            </linearGradient>
+            <linearGradient id="rimLight" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ff9ab5" stop-opacity="0.2"/>
+              <stop offset="0.5" stop-color="#ffc2d2" stop-opacity="0.85"/>
+              <stop offset="1" stop-color="#ff9ab5" stop-opacity="0.25"/>
+            </linearGradient>
+            <linearGradient id="copaFrente" x1="0" y1="0" x2="0.25" y2="1">
+              <stop offset="0" stop-color="#e32a5b"/>
+              <stop offset="0.48" stop-color="#b91645"/>
+              <stop offset="1" stop-color="#800b2e"/>
+            </linearGradient>
+            <linearGradient id="tallo" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#2a5d5c"/>
+              <stop offset="0.45" stop-color="#6ca398"/>
+              <stop offset="1" stop-color="#9acbc0"/>
+            </linearGradient>
+            <linearGradient id="hojaA" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#1d5453"/>
+              <stop offset="0.6" stop-color="#46877e"/>
+              <stop offset="1" stop-color="#79b4a7"/>
+            </linearGradient>
+            <linearGradient id="hojaB" x1="1" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#79b4a7"/>
+              <stop offset="0.45" stop-color="#3e7d75"/>
+              <stop offset="1" stop-color="#184b4b"/>
+            </linearGradient>
+            <radialGradient id="brilloFlor" cx="50%" cy="42%" r="54%">
+              <stop offset="0" stop-color="#ff8fab" stop-opacity="0.24"/>
+              <stop offset="1" stop-color="#ff8fab" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="sombraPetalo" x="-20%" y="-20%" width="140%" height="150%">
+              <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#380012" flood-opacity="0.28"/>
+            </filter>
+          </defs>
+
+          <!-- Tallo curvo -->
+          <path d="M264 300 C266 380 246 446 264 520 C272 554 282 586 275 628" fill="none" stroke="#173f40" stroke-width="13" stroke-linecap="round" opacity="0.35"/>
+          <path d="M262 292 C265 378 245 446 263 520 C271 554 281 586 274 626" fill="none" stroke="url(#tallo)" stroke-width="9" stroke-linecap="round"/>
+          <path d="M260 302 C262 380 244 446 261 518" fill="none" stroke="#c2ebe1" stroke-width="1.6" stroke-linecap="round" opacity="0.45"/>
+
+          <!-- Espinas pequeñas -->
+          <path d="M256 398 L243 391 L256 407 Z" fill="#4d8b82"/>
+          <path d="M257 500 L270 492 L258 510 Z" fill="#3e7d75"/>
+          <path d="M269 564 L256 558 L270 574 Z" fill="#2d6865"/>
+
+          <!-- Hoja izquierda -->
+          <g>
+            <path d="M256 432 C214 392 158 392 118 426 C146 434 158 462 198 464 C224 465 244 450 256 432 Z" fill="url(#hojaA)"/>
+            <path d="M251 432 C205 429 166 428 126 427" fill="none" stroke="#b8e4d8" stroke-width="1.8" opacity="0.55"/>
+            <path d="M206 430 L188 412 M184 429 L164 446 M228 431 L216 416" stroke="#b8e4d8" stroke-width="1.2" opacity="0.34" stroke-linecap="round"/>
+          </g>
+
+          <!-- Hoja derecha -->
+          <g>
+            <path d="M259 474 C296 432 354 430 398 462 C370 472 358 502 316 502 C290 502 270 490 259 474 Z" fill="url(#hojaB)"/>
+            <path d="M264 474 C308 469 348 467 390 463" fill="none" stroke="#c5ebe2" stroke-width="1.8" opacity="0.52"/>
+            <path d="M306 470 L324 452 M330 468 L346 485 M286 471 L298 458" stroke="#c5ebe2" stroke-width="1.2" opacity="0.32" stroke-linecap="round"/>
+          </g>
+
+          <!-- Hojita inferior izquierda -->
+          <g opacity="0.92">
+            <path d="M266 548 C236 528 202 536 184 562 C204 560 216 578 240 572 C254 569 262 558 266 548 Z" fill="url(#hojaA)"/>
+            <path d="M261 549 C234 552 212 556 190 561" fill="none" stroke="#b8e4d8" stroke-width="1.3" opacity="0.45"/>
+          </g>
+
+          <!-- Sépalos debajo del botón -->
+          <path d="M206 286 C188 316 174 330 158 338 C192 338 220 326 238 308 Z" fill="#2b6662"/>
+          <path d="M314 286 C334 314 350 326 366 334 C332 336 302 324 284 306 Z" fill="#2b6662"/>
+          <path d="M244 304 C240 338 248 354 260 368 C272 350 280 332 276 302 Z" fill="#356f68"/>
+
+          <!-- Cabeza de la rosa -->
+          <g transform="translate(260 202) scale(1 0.92)" filter="url(#sombraPetalo)">
+              <g transform="rotate(25.20) translate(0 -30.0) scale(1.004 1.012)"><path d="M 0 30.0 C -72.0 26.0, -102.0 -58.8, -61.8 -109.2 C -43.8 -145.6, -12.3 -151.2, 4.2 -134.4 C 19.2 -149.8, 47.7 -142.8, 67.2 -112.0 C 99.0 -61.6, 72.0 26.0, 0 30.0 Z" fill="url(#petalOuter)" stroke="rgba(255,186,204,0.16)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -45.0 4.0, -40.5 -63.0, 0 -88.2 C 40.5 -63.0, 45.0 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -58.8 -106.4 C -39.3 -138.6, -12.3 -142.8, 4.2 -130.2 C 19.2 -141.4, 44.7 -135.8, 64.2 -109.2" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(331.52) translate(0 -30.0) scale(1.076 1.017)"><path d="M 0 30.0 C -72.0 26.0, -102.0 -58.8, -65.7 -109.2 C -47.7 -145.6, -16.2 -151.2, 0.3 -134.4 C 15.3 -149.8, 43.8 -142.8, 63.3 -112.0 C 99.0 -61.6, 72.0 26.0, 0 30.0 Z" fill="url(#petalOuter)" stroke="rgba(255,186,204,0.16)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -45.0 4.0, -40.5 -63.0, 0 -88.2 C 40.5 -63.0, 45.0 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -62.7 -106.4 C -43.2 -138.6, -16.2 -142.8, 0.3 -130.2 C 15.3 -141.4, 40.8 -135.8, 60.3 -109.2" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(76.01) translate(0 -30.0) scale(1.007 0.981)"><path d="M 0 30.0 C -72.0 26.0, -102.0 -58.8, -75.3 -109.2 C -57.3 -145.6, -25.8 -151.2, -9.3 -134.4 C 5.7 -149.8, 34.2 -142.8, 53.7 -112.0 C 99.0 -61.6, 72.0 26.0, 0 30.0 Z" fill="url(#petalOuter)" stroke="rgba(255,186,204,0.16)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -45.0 4.0, -40.5 -63.0, 0 -88.2 C 40.5 -63.0, 45.0 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -72.3 -106.4 C -52.8 -138.6, -25.8 -142.8, -9.3 -130.2 C 5.7 -141.4, 31.2 -135.8, 50.7 -109.2" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(277.71) translate(0 -30.0) scale(1.069 1.110)"><path d="M 0 30.0 C -72.0 26.0, -102.0 -58.8, -73.1 -109.2 C -55.1 -145.6, -23.6 -151.2, -7.1 -134.4 C 7.9 -149.8, 36.4 -142.8, 55.9 -112.0 C 99.0 -61.6, 72.0 26.0, 0 30.0 Z" fill="url(#petalOuter)" stroke="rgba(255,186,204,0.16)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -45.0 4.0, -40.5 -63.0, 0 -88.2 C 40.5 -63.0, 45.0 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -70.1 -106.4 C -50.6 -138.6, -23.6 -142.8, -7.1 -130.2 C 7.9 -141.4, 33.4 -135.8, 52.9 -109.2" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(130.54) translate(0 -30.0) scale(0.992 1.058)"><path d="M 0 30.0 C -72.0 26.0, -102.0 -58.8, -75.8 -109.2 C -57.8 -145.6, -26.3 -151.2, -9.8 -134.4 C 5.2 -149.8, 33.7 -142.8, 53.2 -112.0 C 99.0 -61.6, 72.0 26.0, 0 30.0 Z" fill="url(#petalOuter)" stroke="rgba(255,186,204,0.16)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -45.0 4.0, -40.5 -63.0, 0 -88.2 C 40.5 -63.0, 45.0 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -72.8 -106.4 C -53.3 -138.6, -26.3 -142.8, -9.8 -130.2 C 5.2 -141.4, 30.7 -135.8, 50.2 -109.2" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(240.42) translate(0 -30.0) scale(1.014 1.049)"><path d="M 0 30.0 C -72.0 26.0, -102.0 -58.8, -65.6 -109.2 C -47.6 -145.6, -16.1 -151.2, 0.4 -134.4 C 15.4 -149.8, 43.9 -142.8, 63.4 -112.0 C 99.0 -61.6, 72.0 26.0, 0 30.0 Z" fill="url(#petalOuter)" stroke="rgba(255,186,204,0.16)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -45.0 4.0, -40.5 -63.0, 0 -88.2 C 40.5 -63.0, 45.0 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -62.6 -106.4 C -43.1 -138.6, -16.1 -142.8, 0.4 -130.2 C 15.4 -141.4, 40.9 -135.8, 60.4 -109.2" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(178.54) translate(0 -30.0) scale(0.896 0.996)"><path d="M 0 30.0 C -72.0 26.0, -102.0 -58.8, -70.7 -109.2 C -52.7 -145.6, -21.2 -151.2, -4.7 -134.4 C 10.3 -149.8, 38.8 -142.8, 58.3 -112.0 C 99.0 -61.6, 72.0 26.0, 0 30.0 Z" fill="url(#petalOuter)" stroke="rgba(255,186,204,0.16)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -45.0 4.0, -40.5 -63.0, 0 -88.2 C 40.5 -63.0, 45.0 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -67.7 -106.4 C -48.2 -138.6, -21.2 -142.8, -4.7 -130.2 C 10.3 -141.4, 35.8 -135.8, 55.3 -109.2" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(25.43) translate(0 -22.0) scale(0.970 1.000)"><path d="M 0 30.0 C -60.5 26.0, -85.7 -52.1, -63.0 -96.7 C -47.9 -129.0, -21.5 -133.9, -7.6 -119.0 C 5.0 -132.7, 28.9 -126.5, 45.3 -99.2 C 83.2 -54.6, 60.5 26.0, 0 30.0 Z" fill="url(#petalMidOuter)" stroke="rgba(255,186,204,0.17)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -37.8 4.0, -34.0 -55.8, 0 -78.1 C 34.0 -55.8, 37.8 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -60.5 -94.2 C -44.1 -122.8, -21.5 -126.5, -7.6 -115.3 C 5.0 -125.2, 26.4 -120.3, 42.8 -96.7" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(75.63) translate(0 -22.0) scale(0.954 1.053)"><path d="M 0 30.0 C -60.5 26.0, -85.7 -52.1, -65.3 -96.7 C -50.2 -129.0, -23.8 -133.9, -9.9 -119.0 C 2.7 -132.7, 26.6 -126.5, 43.0 -99.2 C 83.2 -54.6, 60.5 26.0, 0 30.0 Z" fill="url(#petalMidOuter)" stroke="rgba(255,186,204,0.17)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -37.8 4.0, -34.0 -55.8, 0 -78.1 C 34.0 -55.8, 37.8 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -62.8 -94.2 C -46.4 -122.8, -23.8 -126.5, -9.9 -115.3 C 2.7 -125.2, 24.1 -120.3, 40.5 -96.7" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(321.78) translate(0 -22.0) scale(1.045 0.973)"><path d="M 0 30.0 C -60.5 26.0, -85.7 -52.1, -65.3 -96.7 C -50.1 -129.0, -23.7 -133.9, -9.8 -119.0 C 2.8 -132.7, 26.7 -126.5, 43.1 -99.2 C 83.2 -54.6, 60.5 26.0, 0 30.0 Z" fill="url(#petalMidOuter)" stroke="rgba(255,186,204,0.17)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -37.8 4.0, -34.0 -55.8, 0 -78.1 C 34.0 -55.8, 37.8 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -62.7 -94.2 C -46.4 -122.8, -23.7 -126.5, -9.8 -115.3 C 2.8 -125.2, 24.2 -120.3, 40.6 -96.7" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(118.78) translate(0 -22.0) scale(0.955 0.867)"><path d="M 0 30.0 C -60.5 26.0, -85.7 -52.1, -57.5 -96.7 C -42.4 -129.0, -15.9 -133.9, -2.1 -119.0 C 10.5 -132.7, 34.5 -126.5, 50.9 -99.2 C 83.2 -54.6, 60.5 26.0, 0 30.0 Z" fill="url(#petalMidOuter)" stroke="rgba(255,186,204,0.17)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -37.8 4.0, -34.0 -55.8, 0 -78.1 C 34.0 -55.8, 37.8 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -55.0 -94.2 C -38.6 -122.8, -15.9 -126.5, -2.1 -115.3 C 10.5 -125.2, 32.0 -120.3, 48.3 -96.7" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(272.35) translate(0 -22.0) scale(1.142 1.002)"><path d="M 0 30.0 C -60.5 26.0, -85.7 -52.1, -64.4 -96.7 C -49.3 -129.0, -22.8 -133.9, -8.9 -119.0 C 3.7 -132.7, 27.6 -126.5, 44.0 -99.2 C 83.2 -54.6, 60.5 26.0, 0 30.0 Z" fill="url(#petalMidOuter)" stroke="rgba(255,186,204,0.17)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -37.8 4.0, -34.0 -55.8, 0 -78.1 C 34.0 -55.8, 37.8 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -61.9 -94.2 C -45.5 -122.8, -22.8 -126.5, -8.9 -115.3 C 3.7 -125.2, 25.1 -120.3, 41.5 -96.7" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(167.20) translate(0 -22.0) scale(1.032 1.007)"><path d="M 0 30.0 C -60.5 26.0, -85.7 -52.1, -58.8 -96.7 C -43.6 -129.0, -17.2 -133.9, -3.3 -119.0 C 9.3 -132.7, 33.2 -126.5, 49.6 -99.2 C 83.2 -54.6, 60.5 26.0, 0 30.0 Z" fill="url(#petalMidOuter)" stroke="rgba(255,186,204,0.17)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -37.8 4.0, -34.0 -55.8, 0 -78.1 C 34.0 -55.8, 37.8 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -56.2 -94.2 C -39.9 -122.8, -17.2 -126.5, -3.3 -115.3 C 9.3 -125.2, 30.7 -120.3, 47.1 -96.7" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(224.90) translate(0 -22.0) scale(1.012 0.934)"><path d="M 0 30.0 C -60.5 26.0, -85.7 -52.1, -58.4 -96.7 C -43.3 -129.0, -16.8 -133.9, -3.0 -119.0 C 9.6 -132.7, 33.6 -126.5, 49.9 -99.2 C 83.2 -54.6, 60.5 26.0, 0 30.0 Z" fill="url(#petalMidOuter)" stroke="rgba(255,186,204,0.17)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -37.8 4.0, -34.0 -55.8, 0 -78.1 C 34.0 -55.8, 37.8 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -55.9 -94.2 C -39.5 -122.8, -16.8 -126.5, -3.0 -115.3 C 9.6 -125.2, 31.0 -120.3, 47.4 -96.7" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <path d="M-122 -8 C-86 14 -42 18 0 14 C44 10 88 12 122 -10 C118 64 70 108 2 110 C-66 110 -114 66 -122 -8 Z" fill="url(#copaFrente)" stroke="rgba(255,176,198,0.24)" stroke-width="1"/>
+              <g transform="rotate(373.26) translate(0 -15.0) scale(0.955 1.049)"><path d="M 0 30.0 C -49.0 26.0, -69.4 -43.7, -38.9 -81.1 C -26.7 -108.2, -5.3 -112.3, 6.0 -99.8 C 16.2 -111.3, 35.5 -106.1, 48.8 -83.2 C 67.3 -45.8, 49.0 26.0, 0 30.0 Z" fill="url(#petalMid)" stroke="rgba(255,186,204,0.19)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -30.6 4.0, -27.5 -46.8, 0 -65.5 C 27.5 -46.8, 30.6 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -36.9 -79.0 C -23.6 -103.0, -5.3 -106.1, 6.0 -96.7 C 16.2 -105.0, 33.5 -100.9, 46.8 -81.1" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(68.77) translate(0 -15.0) scale(0.992 1.041)"><path d="M 0 30.0 C -49.0 26.0, -69.4 -43.7, -51.2 -81.1 C -38.9 -108.2, -17.5 -112.3, -6.3 -99.8 C 3.9 -111.3, 23.3 -106.1, 36.5 -83.2 C 67.3 -45.8, 49.0 26.0, 0 30.0 Z" fill="url(#petalMid)" stroke="rgba(255,186,204,0.19)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -30.6 4.0, -27.5 -46.8, 0 -65.5 C 27.5 -46.8, 30.6 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -49.1 -79.0 C -35.9 -103.0, -17.5 -106.1, -6.3 -96.7 C 3.9 -105.0, 21.2 -100.9, 34.5 -81.1" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(126.84) translate(0 -15.0) scale(0.970 0.944)"><path d="M 0 30.0 C -49.0 26.0, -69.4 -43.7, -51.3 -81.1 C -39.1 -108.2, -17.7 -112.3, -6.4 -99.8 C 3.8 -111.3, 23.1 -106.1, 36.4 -83.2 C 67.3 -45.8, 49.0 26.0, 0 30.0 Z" fill="url(#petalMid)" stroke="rgba(255,186,204,0.19)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -30.6 4.0, -27.5 -46.8, 0 -65.5 C 27.5 -46.8, 30.6 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -49.3 -79.0 C -36.0 -103.0, -17.7 -106.1, -6.4 -96.7 C 3.8 -105.0, 21.1 -100.9, 34.4 -81.1" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(304.34) translate(0 -15.0) scale(0.920 1.003)"><path d="M 0 30.0 C -49.0 26.0, -69.4 -43.7, -51.2 -81.1 C -38.9 -108.2, -17.5 -112.3, -6.3 -99.8 C 3.9 -111.3, 23.3 -106.1, 36.6 -83.2 C 67.3 -45.8, 49.0 26.0, 0 30.0 Z" fill="url(#petalMid)" stroke="rgba(255,186,204,0.19)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -30.6 4.0, -27.5 -46.8, 0 -65.5 C 27.5 -46.8, 30.6 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -49.1 -79.0 C -35.9 -103.0, -17.5 -106.1, -6.3 -96.7 C 3.9 -105.0, 21.3 -100.9, 34.5 -81.1" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(246.52) translate(0 -15.0) scale(1.068 1.044)"><path d="M 0 30.0 C -49.0 26.0, -69.4 -43.7, -55.3 -81.1 C -43.0 -108.2, -21.6 -112.3, -10.4 -99.8 C -0.2 -111.3, 19.2 -106.1, 32.4 -83.2 C 67.3 -45.8, 49.0 26.0, 0 30.0 Z" fill="url(#petalMid)" stroke="rgba(255,186,204,0.19)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -30.6 4.0, -27.5 -46.8, 0 -65.5 C 27.5 -46.8, 30.6 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -53.2 -79.0 C -40.0 -103.0, -21.6 -106.1, -10.4 -96.7 C -0.2 -105.0, 17.1 -100.9, 30.4 -81.1" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(188.21) translate(0 -15.0) scale(0.901 0.987)"><path d="M 0 30.0 C -49.0 26.0, -69.4 -43.7, -45.4 -81.1 C -33.1 -108.2, -11.7 -112.3, -0.5 -99.8 C 9.7 -111.3, 29.1 -106.1, 42.3 -83.2 C 67.3 -45.8, 49.0 26.0, 0 30.0 Z" fill="url(#petalMid)" stroke="rgba(255,186,204,0.19)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -30.6 4.0, -27.5 -46.8, 0 -65.5 C 27.5 -46.8, 30.6 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -43.3 -79.0 C -30.1 -103.0, -11.7 -106.1, -0.5 -96.7 C 9.7 -105.0, 27.0 -100.9, 40.3 -81.1" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <path d="M-130 -26 C-104 -10 -86 16 -76 50 C-96 68 -118 50 -128 24 C-134 6 -134 -14 -130 -26 Z" fill="url(#petalOuter)" opacity="0.92"/><path d="M130 -26 C104 -10 86 16 76 50 C96 68 118 50 128 24 C134 6 134 -14 130 -26 Z" fill="url(#petalMidOuter)" opacity="0.92"/>
+              <g transform="rotate(46.98) translate(0 -9.0) scale(1.088 0.992)"><path d="M 0 30.0 C -38.4 26.0, -54.4 -35.3, -32.1 -65.5 C -22.5 -87.4, -5.7 -90.7, 3.1 -80.6 C 11.1 -89.9, 26.3 -85.7, 36.7 -67.2 C 52.8 -37.0, 38.4 26.0, 0 30.0 Z" fill="url(#petalInner)" stroke="rgba(255,186,204,0.21)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -24.0 4.0, -21.6 -37.8, 0 -52.9 C 21.6 -37.8, 24.0 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -30.5 -63.8 C -20.1 -83.2, -5.7 -85.7, 3.1 -78.1 C 11.1 -84.8, 24.7 -81.5, 35.1 -65.5" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(334.96) translate(0 -9.0) scale(1.084 1.057)"><path d="M 0 30.0 C -38.4 26.0, -54.4 -35.3, -41.1 -65.5 C -31.5 -87.4, -14.7 -90.7, -5.9 -80.6 C 2.1 -89.9, 17.3 -85.7, 27.7 -67.2 C 52.8 -37.0, 38.4 26.0, 0 30.0 Z" fill="url(#petalInner)" stroke="rgba(255,186,204,0.21)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -24.0 4.0, -21.6 -37.8, 0 -52.9 C 21.6 -37.8, 24.0 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -39.5 -63.8 C -29.1 -83.2, -14.7 -85.7, -5.9 -78.1 C 2.1 -84.8, 15.7 -81.5, 26.1 -65.5" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(120.90) translate(0 -9.0) scale(1.035 1.083)"><path d="M 0 30.0 C -38.4 26.0, -54.4 -35.3, -32.2 -65.5 C -22.6 -87.4, -5.8 -90.7, 3.0 -80.6 C 11.0 -89.9, 26.2 -85.7, 36.6 -67.2 C 52.8 -37.0, 38.4 26.0, 0 30.0 Z" fill="url(#petalInner)" stroke="rgba(255,186,204,0.21)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -24.0 4.0, -21.6 -37.8, 0 -52.9 C 21.6 -37.8, 24.0 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -30.6 -63.8 C -20.2 -83.2, -5.8 -85.7, 3.0 -78.1 C 11.0 -84.8, 24.6 -81.5, 35.0 -65.5" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(267.74) translate(0 -9.0) scale(1.032 1.120)"><path d="M 0 30.0 C -38.4 26.0, -54.4 -35.3, -34.8 -65.5 C -25.2 -87.4, -8.4 -90.7, 0.4 -80.6 C 8.4 -89.9, 23.6 -85.7, 34.0 -67.2 C 52.8 -37.0, 38.4 26.0, 0 30.0 Z" fill="url(#petalInner)" stroke="rgba(255,186,204,0.21)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -24.0 4.0, -21.6 -37.8, 0 -52.9 C 21.6 -37.8, 24.0 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -33.2 -63.8 C -22.8 -83.2, -8.4 -85.7, 0.4 -78.1 C 8.4 -84.8, 22.0 -81.5, 32.4 -65.5" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(195.13) translate(0 -9.0) scale(1.052 1.048)"><path d="M 0 30.0 C -38.4 26.0, -54.4 -35.3, -28.5 -65.5 C -18.9 -87.4, -2.1 -90.7, 6.7 -80.6 C 14.7 -89.9, 29.9 -85.7, 40.3 -67.2 C 52.8 -37.0, 38.4 26.0, 0 30.0 Z" fill="url(#petalInner)" stroke="rgba(255,186,204,0.21)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -24.0 4.0, -21.6 -37.8, 0 -52.9 C 21.6 -37.8, 24.0 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -26.9 -63.8 C -16.5 -83.2, -2.1 -85.7, 6.7 -78.1 C 14.7 -84.8, 28.3 -81.5, 38.7 -65.5" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(87.65) translate(0 -4.0) scale(0.981 0.900)"><path d="M 0 30.0 C -27.8 26.0, -39.4 -26.0, -31.0 -48.4 C -24.1 -64.5, -11.9 -67.0, -5.5 -59.5 C 0.3 -66.3, 11.3 -63.2, 18.9 -49.6 C 38.3 -27.3, 27.8 26.0, 0 30.0 Z" fill="url(#petalCore)" stroke="rgba(255,186,204,0.24)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -17.4 4.0, -15.7 -27.9, 0 -39.1 C 15.7 -27.9, 17.4 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -29.9 -47.1 C -22.3 -61.4, -11.9 -63.2, -5.5 -57.7 C 0.3 -62.6, 10.2 -60.1, 17.7 -48.4" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(367.61) translate(0 -4.0) scale(0.968 0.902)"><path d="M 0 30.0 C -27.8 26.0, -39.4 -26.0, -24.0 -48.4 C -17.1 -64.5, -4.9 -67.0, 1.5 -59.5 C 7.3 -66.3, 18.3 -63.2, 25.8 -49.6 C 38.3 -27.3, 27.8 26.0, 0 30.0 Z" fill="url(#petalCore)" stroke="rgba(255,186,204,0.24)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -17.4 4.0, -15.7 -27.9, 0 -39.1 C 15.7 -27.9, 17.4 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -22.9 -47.1 C -15.3 -61.4, -4.9 -63.2, 1.5 -57.7 C 7.3 -62.6, 17.1 -60.1, 24.7 -48.4" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(183.16) translate(0 -4.0) scale(1.001 1.056)"><path d="M 0 30.0 C -27.8 26.0, -39.4 -26.0, -31.1 -48.4 C -24.1 -64.5, -11.9 -67.0, -5.5 -59.5 C 0.3 -66.3, 11.3 -63.2, 18.8 -49.6 C 38.3 -27.3, 27.8 26.0, 0 30.0 Z" fill="url(#petalCore)" stroke="rgba(255,186,204,0.24)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -17.4 4.0, -15.7 -27.9, 0 -39.1 C 15.7 -27.9, 17.4 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -29.9 -47.1 C -22.4 -61.4, -11.9 -63.2, -5.5 -57.7 C 0.3 -62.6, 10.1 -60.1, 17.7 -48.4" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="rotate(271.90) translate(0 -4.0) scale(0.945 0.950)"><path d="M 0 30.0 C -27.8 26.0, -39.4 -26.0, -33.0 -48.4 C -26.1 -64.5, -13.9 -67.0, -7.5 -59.5 C -1.7 -66.3, 9.3 -63.2, 16.8 -49.6 C 38.3 -27.3, 27.8 26.0, 0 30.0 Z" fill="url(#petalCore)" stroke="rgba(255,186,204,0.24)" stroke-width="1" stroke-linejoin="round"/><path d="M 0 28 C -17.4 4.0, -15.7 -27.9, 0 -39.1 C 15.7 -27.9, 17.4 4.0, 0 28 Z" fill="#5c0624" opacity="0.13"/><path d="M -31.9 -47.1 C -24.3 -61.4, -13.9 -63.2, -7.5 -57.7 C -1.7 -62.6, 8.1 -60.1, 15.7 -48.4" fill="none" stroke="url(#rimLight)" stroke-width="1.6" stroke-linecap="round" opacity="0.56"/></g>
+              <g transform="translate(0 -3)"><path d="M-22 2 C-24 -16 -2 -24 14 -14 C28 -4 20 18 2 20 C-12 22 -18 10 -10 2 C-4 -4 6 -2 5 5" fill="none" stroke="#660523" stroke-width="4.2" stroke-linecap="round" opacity="0.48"/><path d="M-21 -1 C-20 -14 -3 -20 12 -12 C22 -6 20 10 8 15" fill="none" stroke="#ff9ab6" stroke-width="1.5" stroke-linecap="round" opacity="0.58"/></g>
+            <circle cx="0" cy="-6" r="128" fill="url(#brilloFlor)" pointer-events="none"/>
+          </g>
+
+          <!-- Gotas de rocío -->
+          <ellipse cx="180" cy="156" rx="4.2" ry="6.4" transform="rotate(-24 180 156)" fill="#ffffff" opacity="0.42"/>
+          <circle cx="179" cy="154" r="1.5" fill="#ffffff" opacity="0.8"/>
+          <ellipse cx="342" cy="236" rx="3.2" ry="5" transform="rotate(28 342 236)" fill="#ffffff" opacity="0.34"/>
+        </svg>
+      </button>
+
+      <p class="pie-rosa" id="pieRosa" aria-live="polite">Toca la rosa</p>
+    </section>
+  </main>
+
+  <!-- Reproductor de YouTube visualmente oculto (sigue sonando) -->
+  <div class="reproductor-oculto" aria-hidden="true">
+    <div id="youtube-player">
+      
+    </div>
+  </div>
+
+
+  <audio id="player" autoplay controls hidden>
+  <source src="https://cdn.jsdelivr.net/gh/GEHL2004/audio-assets@main/Constantemente%20M%C3%ADa.mp3" type="audio/mpeg">
+  Tu navegador no soporta audio HTML5.
+</audio>
+
+<script>
+  const player = document.getElementById('player');
+  player.play().catch(() => {
+    document.addEventListener('pointerdown', () => {
+      player.muted = false;
+      player.play().catch(() => {});
+    }, { once: true });
+  });
+</script>
+
+  <button class="control-musica" id="controlMusica" type="button" aria-label="Activar música de fondo" title="Activar música">
+    <svg class="icono-nota" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M9 18V5l11-2v13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="6" cy="18" r="3" stroke="currentColor" stroke-width="1.7"/>
+      <circle cx="17" cy="16" r="3" stroke="currentColor" stroke-width="1.7"/>
+    </svg>
+    <span class="barras" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span id="textoMusica">Activar música</span>
+  </button>
+
+  <script>
+    /* =====================================================================
+       MÚSICA DE FONDO (YouTube oculto)
+       Video: https://www.youtube.com/watch?v=KsrlsoRUsa4
+       Inicio: 2 minutos 14 segundos = 134 segundos
+       ===================================================================== */
+    const CONFIG_MUSICA = {
+      videoId: "KsrlsoRUsa4",
+      segundoInicio: 2 * 60 + 14 // 134 segundos
+    };
+
+    const enlaceAlterno = `https://www.youtube.com/watch?v=${CONFIG_MUSICA.videoId}&t=${CONFIG_MUSICA.segundoInicio}s`;
+    const controlMusica = document.getElementById("controlMusica");
+    const textoMusica = document.getElementById("textoMusica");
+
+    let reproductor = null;
+    let listo = false;
+    let sonando = false;
+    let pausaManual = false;
+    let inicioVerificado = false;
+    let errorReproduccion = false;
+    let arranqueIntentado = false;
+
+    function quitarDesbloqueoGlobal() {
+      document.removeEventListener("pointerdown", alPrimerToque);
+      document.removeEventListener("keydown", alPrimeraTecla);
+    }
+
+    function alPrimerToque(evento) {
+      if (evento.target.closest("#controlMusica")) return;
+      if (!sonando && !pausaManual) intentarReproducir(true);
+    }
+
+    function alPrimeraTecla(evento) {
+      if (evento.target.closest("#controlMusica")) return;
+      if (evento.key === "Enter" || evento.key === " ") {
+        if (!sonando && !pausaManual) intentarReproducir(true);
+      }
+    }
+
+    document.addEventListener("pointerdown", alPrimerToque);
+    document.addEventListener("keydown", alPrimeraTecla);
+
+    function ponerInterfazEstado(estado) {
+      controlMusica.classList.toggle("sonando", estado === "sonando");
+      controlMusica.classList.toggle("pendiente", estado === "pendiente");
+
+      if (estado === "sonando") {
+        textoMusica.textContent = "Constantemente mía";
+        controlMusica.setAttribute("aria-label", "Pausar música de fondo");
+        controlMusica.title = "Pausar música";
+      } else if (estado === "pausada") {
+        textoMusica.textContent = "Reanudar música";
+        controlMusica.setAttribute("aria-label", "Reanudar música de fondo");
+        controlMusica.title = "Reanudar música";
+      } else if (estado === "error") {
+        textoMusica.textContent = "Escuchar en YouTube";
+        controlMusica.setAttribute("aria-label", "Abrir la canción en YouTube desde 2:14");
+        controlMusica.title = "Abrir en YouTube (empieza en 2:14)";
+      } else {
+        textoMusica.textContent = "Activar música";
+        controlMusica.setAttribute("aria-label", "Activar música de fondo");
+        controlMusica.title = "Activar música desde 2:14";
+      }
+    }
+
+    function intentarReproducir(desdeInicio) {
+      if (!listo || !reproductor || errorReproduccion) return;
+      arranqueIntentado = true;
+      pausaManual = false;
+      try {
+        if (desdeInicio || !inicioVerificado) {
+          reproductor.seekTo(CONFIG_MUSICA.segundoInicio, true);
+        }
+        reproductor.playVideo();
+      } catch (e) {
+        ponerInterfazEstado("pendiente");
+      }
+    }
+
+    controlMusica.addEventListener("click", (evento) => {
+      evento.stopPropagation();
+      if (errorReproduccion) {
+        window.open(enlaceAlterno, "_blank", "noopener,noreferrer");
+        return;
+      }
+
+      if (sonando && reproductor) {
+        pausaManual = true;
+        reproductor.pauseVideo();
+        ponerInterfazEstado("pausada");
+      } else {
+        intentarReproducir(!sonando && !inicioVerificado);
+        // Si el navegador tarda en responder, mantiene visible la opción
+        setTimeout(() => {
+          if (!sonando && !pausaManual) ponerInterfazEstado("pendiente");
+        }, 1200);
+      }
+    });
+
+    function cargarAPIYouTube() {
+      const etiqueta = document.createElement("script");
+      etiqueta.src = "https://www.youtube.com/iframe_api";
+      etiqueta.async = true;
+      etiqueta.onerror = () => {
+        errorReproduccion = true;
+        ponerInterfazEstado("error");
+      };
+      document.head.appendChild(etiqueta);
+
+      // Respaldo si el script tarda demasiado o está bloqueado
+      setTimeout(() => {
+        if (!reproductor) ponerInterfazEstado("pendiente");
+      }, 6000);
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      reproductor = new YT.Player("youtube-player", {
+        width: "2",
+        height: "2",
+        videoId: CONFIG_MUSICA.videoId,
+        host: "https://www.youtube.com",
+        playerVars: {
+          autoplay: 1,
+          start: CONFIG_MUSICA.segundoInicio,
+          controls: 0,
+          disablekb: 1,
+          fs: 0,
+          iv_load_policy: 3,
+          modestbranding: 1,
+          playsinline: 1,
+          rel: 0,
+          loop: 1,
+          playlist: CONFIG_MUSICA.videoId
+        },
+        events: {
+          onReady: function (evento) {
+            listo = true;
+            const iframe = evento.target.getIframe();
+            iframe.setAttribute("title", "Música de fondo");
+            iframe.setAttribute("tabindex", "-1");
+            iframe.setAttribute("aria-hidden", "true");
+            evento.target.seekTo(CONFIG_MUSICA.segundoInicio, true);
+            evento.target.playVideo();
+
+            // Detecta si el navegador bloqueó el audio automático
+            setTimeout(() => {
+              if (!sonando && !pausaManual && !errorReproduccion) {
+                ponerInterfazEstado("pendiente");
+              }
+            }, 2200);
+          },
+          onStateChange: function (evento) {
+            const estados = window.YT && YT.PlayerState;
+            if (!estados) return;
+
+            if (evento.data === estados.PLAYING) {
+              sonando = true;
+              if (!inicioVerificado) {
+                inicioVerificado = true;
+                const actual = reproductor.getCurrentTime();
+                if (typeof actual === "number" && actual < CONFIG_MUSICA.segundoInicio - 3) {
+                  reproductor.seekTo(CONFIG_MUSICA.segundoInicio, true);
+                }
+              }
+              ponerInterfazEstado("sonando");
+              quitarDesbloqueoGlobal();
+            } else if (evento.data === estados.PAUSED) {
+              sonando = false;
+              if (pausaManual) ponerInterfazEstado("pausada");
+              else if (arranqueIntentado) ponerInterfazEstado("pendiente");
+            } else if (evento.data === estados.ENDED) {
+              // Repite siempre desde el minuto 2:14
+              reproductor.seekTo(CONFIG_MUSICA.segundoInicio, true);
+              reproductor.playVideo();
+            }
+          },
+          onError: function () {
+            errorReproduccion = true;
+            sonando = false;
+            ponerInterfazEstado("error");
+          }
+        }
+      });
+    };
+
+    cargarAPIYouTube();
+
+    /* =====================================================================
+       DETALLES INTERACTIVOS DE LA ROSA
+       ===================================================================== */
+    const botonRosa = document.getElementById("botonRosa");
+    const capaPetalos = document.getElementById("capaPetalos");
+    const pieRosa = document.getElementById("pieRosa");
+    const reduceMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    botonRosa.addEventListener("click", () => {
+      botonRosa.classList.remove("brotando");
+      void botonRosa.offsetWidth;
+      botonRosa.classList.add("brotando");
+
+      pieRosa.textContent = "Para ti";
+      clearTimeout(botonRosa._temporizadorTexto);
+      botonRosa._temporizadorTexto = setTimeout(() => {
+        pieRosa.textContent = "Toca la rosa";
+      }, 1800);
+
+      if (reduceMovimiento.matches) return;
+
+      const caja = botonRosa.getBoundingClientRect();
+      const centroX = caja.left + caja.width * 0.5;
+      const centroY = caja.top + caja.height * 0.31;
+
+      for (let i = 0; i < 9; i++) {
+        const petalo = document.createElement("span");
+        petalo.className = "petalo-volando";
+        const angulo = (-155 + (i / 8) * 130 + (Math.random() * 16 - 8)) * (Math.PI / 180);
+        const distancia = 170 + Math.random() * 170;
+        const dx = Math.cos(angulo) * distancia;
+        const dy = Math.sin(angulo) * distancia - 70;
+
+        petalo.style.left = `${centroX + (Math.random() * 56 - 28)}px`;
+        petalo.style.top = `${centroY + (Math.random() * 24 - 12)}px`;
+        petalo.style.setProperty("--dx", `${dx.toFixed(1)}px`);
+        petalo.style.setProperty("--dy", `${dy.toFixed(1)}px`);
+        petalo.style.setProperty("--giro", `${(Math.random() * 360 - 180).toFixed(0)}deg`);
+        petalo.style.setProperty("--tam", `${(11 + Math.random() * 10).toFixed(1)}px`);
+        petalo.style.setProperty("--dur", `${(3.2 + Math.random() * 1.5).toFixed(2)}s`);
+        petalo.style.animationDelay = `${(i * 0.07).toFixed(2)}s`;
+        capaPetalos.appendChild(petalo);
+        setTimeout(() => petalo.remove(), 5200);
+      }
+    });
+
+    // Puntos de luz ambientales
+    const contenedorLuz = document.getElementById("luciérnagas");
+    const posiciones = [
+      [12, 24], [22, 74], [38, 16], [55, 82],
+      [68, 18], [83, 24], [91, 62], [74, 86]
+    ];
+    posiciones.forEach(([x, y], i) => {
+      const punto = document.createElement("span");
+      punto.className = "luciérnaga";
+      punto.style.left = `${x}%`;
+      punto.style.top = `${y}%`;
+      punto.style.setProperty("--duracion", `${7 + (i % 4) * 1.6}s`);
+      punto.style.setProperty("--retraso", `${i * -0.9}s`);
+      contenedorLuz.appendChild(punto);
+    });
+  </script>
+</body>
+</html>
